@@ -88,6 +88,7 @@ Never put database credentials in source files, screenshots, commits, or public 
 
 ## API endpoints
 
+- `GET /api/health` — check whether the application can reach PostgreSQL.
 - `POST /api/patients` — register a patient.
 - `GET /api/queue` — retrieve waiting patients and priority details.
 - `GET /api/doctor/current` — retrieve the active consultation.
