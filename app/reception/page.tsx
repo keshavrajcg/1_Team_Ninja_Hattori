@@ -101,10 +101,10 @@ export default function ReceptionPage() {
       <div className="mx-auto max-w-2xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Reception check-in
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               Register walk-in patients and assign a clinical triage level automatically.
             </p>
           </div>
@@ -117,20 +117,20 @@ export default function ReceptionPage() {
         </header>
 
         <Card>
-          <div className="flex items-center gap-2.5 border-b border-[#DCE5E8] pb-4">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-400">
               <UserPlusIcon className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-slate-900">New walk-in patient</h2>
-              <p className="text-xs text-slate-500">Select all reported symptoms</p>
+              <h2 className="text-base font-bold text-[var(--ink-primary)]">New walk-in patient</h2>
+              <p className="text-xs text-[var(--ink-muted)]">Select all reported symptoms</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_120px]">
               <div>
-                <label htmlFor="rec-name" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="rec-name" className="block text-xs font-semibold text-[var(--ink-secondary)]">
                   Patient full name
                 </label>
                 <input
@@ -139,11 +139,11 @@ export default function ReceptionPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Aarav Mehta"
-                  className="mt-1.5 w-full rounded-xl border border-[#DCE5E8] bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                 />
               </div>
               <div>
-                <label htmlFor="rec-age" className="block text-xs font-semibold text-slate-700">
+                <label htmlFor="rec-age" className="block text-xs font-semibold text-[var(--ink-secondary)]">
                   Age
                 </label>
                 <input
@@ -154,13 +154,13 @@ export default function ReceptionPage() {
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                   placeholder="34"
-                  className="mt-1.5 w-full rounded-xl border border-[#DCE5E8] bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                 />
               </div>
             </div>
 
             <div>
-              <span className="block text-xs font-semibold text-slate-700">
+              <span className="block text-xs font-semibold text-[var(--ink-secondary)]">
                 Symptoms
               </span>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -173,8 +173,8 @@ export default function ReceptionPage() {
                       onClick={() => toggle(symptom.id)}
                       className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                         active
-                          ? 'border-teal-700 bg-teal-700 text-white'
-                          : 'border-[#DCE5E8] bg-[var(--bg-canvas)] text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                          ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-500 dark:bg-teal-600'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]'
                       }`}
                     >
                       {symptom.label}
@@ -184,10 +184,10 @@ export default function ReceptionPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-[#DCE5E8] bg-[var(--bg-canvas)] px-4 py-3">
+            <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3">
               <div>
-                <p className="text-xs font-medium text-slate-500">Computed triage priority</p>
-                <p className="font-mono text-xs font-semibold text-slate-700">
+                <p className="text-xs font-medium text-[var(--ink-muted)]">Computed triage priority</p>
+                <p className="font-mono text-xs font-semibold text-[var(--ink-secondary)]">
                   Target wait:{' '}
                   {LEVEL_TARGETS[computedLevel] === 0
                     ? 'Immediate (0 min)'
@@ -200,7 +200,7 @@ export default function ReceptionPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-300"
               >
                 {error}{' '}
                 <Link href="/demo" className="underline">
@@ -210,9 +210,9 @@ export default function ReceptionPage() {
             )}
 
             {created && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-950">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-950 dark:border-teal-800/80 dark:bg-teal-950/50 dark:text-teal-200">
                 <div className="flex items-center gap-2">
-                  <CheckCircleIcon className="h-4 w-4 text-teal-700" />
+                  <CheckCircleIcon className="h-4 w-4 text-teal-700 dark:text-teal-400" />
                   <span>
                     Registered <span className="font-bold">{created.name}</span> (Token{' '}
                     <span className="font-mono">{created.id.slice(-6).toUpperCase()}</span>)

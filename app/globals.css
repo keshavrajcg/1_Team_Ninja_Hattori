@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg-canvas: #f4f7f8;
@@ -17,6 +18,23 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
   --duration-base: 240ms;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #0b1116;
+  --bg-surface: #111921;
+  --bg-subtle: #18232d;
+  --border-subtle: #24323f;
+  --border-strong: #334657;
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --brand-primary: #14b8a6;
+  --brand-primary-hover: #2dd4bf;
+  --brand-tint: #0d2b2a;
+  --brand-tint-border: #115e59;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -35,6 +53,9 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--duration-base) var(--ease-out-expo),
+    color var(--duration-base) var(--ease-out-expo);
 }
 
 @keyframes tq-enter {

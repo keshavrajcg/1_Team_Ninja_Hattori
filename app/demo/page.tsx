@@ -233,25 +233,25 @@ export default function DemoPage() {
     <main className="min-h-[calc(100vh-120px)] bg-[var(--bg-canvas)] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Workspace Header & Simulator Controls */}
-        <header className="flex flex-col justify-between gap-4 rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] lg:flex-row lg:items-center">
+        <header className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)] lg:flex-row lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink-primary)]">
                 Clinic Command Center
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:border-teal-800/80 dark:bg-teal-950/70 dark:text-teal-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
                 Interactive Sandbox
               </span>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
               Register walk-in patients, jump time forward, and watch priority recalculate live.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" onClick={handleLoadDemo}>
-              <SparklesIcon className="h-4 w-4 text-teal-700" />
+              <SparklesIcon className="h-4 w-4 text-teal-700 dark:text-teal-400" />
               Load clinic rush
             </Button>
             <Button
@@ -260,7 +260,7 @@ export default function DemoPage() {
               disabled={sortedWaiting.length === 0}
               title="Advance waiting room clock by 5 minutes"
             >
-              <FastForwardIcon className="h-4 w-4 text-slate-600" />
+              <FastForwardIcon className="h-4 w-4 text-[var(--ink-secondary)]" />
               +5 min
             </Button>
             <Button
@@ -269,7 +269,7 @@ export default function DemoPage() {
               disabled={sortedWaiting.length === 0}
               title="Advance waiting room clock by 15 minutes"
             >
-              <FastForwardIcon className="h-4 w-4 text-slate-600" />
+              <FastForwardIcon className="h-4 w-4 text-[var(--ink-secondary)]" />
               +15 min
             </Button>
             <Button
@@ -287,20 +287,20 @@ export default function DemoPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[330px_1fr_340px] lg:items-start">
           {/* Column 1: Reception Check-In */}
           <Card>
-            <div className="flex items-center gap-2.5 border-b border-[#DCE5E8] pb-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-400">
                 <UserPlusIcon className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-base font-bold text-slate-900">Reception check-in</h2>
-                <p className="text-xs text-slate-500">Auto-assigns triage level</p>
+                <h2 className="text-base font-bold text-[var(--ink-primary)]">Reception check-in</h2>
+                <p className="text-xs text-[var(--ink-muted)]">Auto-assigns triage level</p>
               </div>
             </div>
 
             <form onSubmit={handleAddPatient} className="mt-4 space-y-4">
               <div className="grid grid-cols-[1fr_84px] gap-3">
                 <div>
-                  <label htmlFor="demo-name" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="demo-name" className="block text-xs font-semibold text-[var(--ink-secondary)]">
                     Patient name
                   </label>
                   <input
@@ -309,12 +309,12 @@ export default function DemoPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Meera Iyer"
-                    className="mt-1.5 w-full rounded-xl border border-[#DCE5E8] bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="demo-age" className="block text-xs font-semibold text-slate-700">
+                  <label htmlFor="demo-age" className="block text-xs font-semibold text-[var(--ink-secondary)]">
                     Age
                   </label>
                   <input
@@ -325,13 +325,13 @@ export default function DemoPage() {
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
                     placeholder="32"
-                    className="mt-1.5 w-full rounded-xl border border-[#DCE5E8] bg-white px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:focus:border-teal-400 dark:focus:ring-teal-400/20"
                   />
                 </div>
               </div>
 
               <div>
-                <span className="block text-xs font-semibold text-slate-700">
+                <span className="block text-xs font-semibold text-[var(--ink-secondary)]">
                   Presenting symptoms
                 </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -344,8 +344,8 @@ export default function DemoPage() {
                         onClick={() => toggleSymptom(symptom.id)}
                         className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
                           active
-                            ? 'border-teal-700 bg-teal-700 text-white'
-                            : 'border-[#DCE5E8] bg-[var(--bg-canvas)] text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                            ? 'border-teal-700 bg-teal-700 text-white dark:border-teal-500 dark:bg-teal-600'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         {symptom.label}
@@ -355,10 +355,10 @@ export default function DemoPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-[#DCE5E8] bg-[var(--bg-canvas)] px-3.5 py-2.5">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
                 <div>
-                  <p className="text-xs font-medium text-slate-500">Assigned triage</p>
-                  <p className="font-mono text-xs font-semibold text-slate-700">
+                  <p className="text-xs font-medium text-[var(--ink-muted)]">Assigned triage</p>
+                  <p className="font-mono text-xs font-semibold text-[var(--ink-secondary)]">
                     Target: {LEVEL_TARGETS[computedLevel] === 0 ? 'Immediate' : `${LEVEL_TARGETS[computedLevel]} min`}
                   </p>
                 </div>
@@ -366,7 +366,7 @@ export default function DemoPage() {
               </div>
 
               {formError && (
-                <p role="alert" className="text-xs font-medium text-red-700">
+                <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-400">
                   {formError}
                 </p>
               )}
@@ -380,27 +380,29 @@ export default function DemoPage() {
           {/* Column 2: Live Waiting Room Queue */}
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-[#DCE5E8] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                <p className="text-xs font-medium text-slate-500">Waiting</p>
-                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+                <p className="text-xs font-medium text-[var(--ink-muted)]">Waiting</p>
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {sortedWaiting.length}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#DCE5E8] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-                <p className="text-xs font-medium text-slate-500">L1–L2 Urgent</p>
-                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-700">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+                <p className="text-xs font-medium text-[var(--ink-muted)]">L1–L2 Urgent</p>
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
                   {urgentCount}
                 </p>
               </div>
               <div
-                className={`rounded-2xl border px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${
-                  overdueCount > 0 ? 'border-red-200 bg-red-50/70' : 'border-[#DCE5E8] bg-white'
+                className={`rounded-2xl border px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)] ${
+                  overdueCount > 0
+                    ? 'border-red-200 bg-red-50/70 dark:border-red-800/80 dark:bg-red-950/45'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                 }`}
               >
-                <p className="text-xs font-medium text-slate-500">Overdue</p>
+                <p className="text-xs font-medium text-[var(--ink-muted)]">Overdue</p>
                 <p
                   className={`mt-1 flex items-center gap-1.5 font-mono text-2xl font-bold tabular-nums ${
-                    overdueCount > 0 ? 'text-red-700' : 'text-slate-900'
+                    overdueCount > 0 ? 'text-red-700 dark:text-red-400' : 'text-[var(--ink-primary)]'
                   }`}
                 >
                   {overdueCount > 0 && <AlertTriangleIcon className="h-5 w-5" />}
@@ -410,22 +412,22 @@ export default function DemoPage() {
             </div>
 
             <Card>
-              <div className="flex items-center justify-between border-b border-[#DCE5E8] pb-4">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">Waiting room queue</h2>
-                  <p className="text-xs text-slate-500">
+                  <h2 className="text-base font-bold text-[var(--ink-primary)]">Waiting room queue</h2>
+                  <p className="text-xs text-[var(--ink-muted)]">
                     Ordered by L1 critical first, then highest urgency ratio
                   </p>
                 </div>
-                <span className="font-mono text-xs font-semibold text-slate-500">
+                <span className="font-mono text-xs font-semibold text-[var(--ink-muted)]">
                   {sortedWaiting.length} active
                 </span>
               </div>
 
               {sortedWaiting.length === 0 ? (
-                <div className="mt-6 rounded-xl border border-dashed border-[#C2D1D6] bg-[var(--bg-canvas)] px-4 py-10 text-center">
-                  <p className="text-sm font-semibold text-slate-700">Waiting room is empty</p>
-                  <p className="mt-1 text-xs text-slate-500">
+                <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-10 text-center">
+                  <p className="text-sm font-semibold text-[var(--ink-secondary)]">Waiting room is empty</p>
+                  <p className="mt-1 text-xs text-[var(--ink-muted)]">
                     Add a walk-in patient on the left or click Load clinic rush above.
                   </p>
                 </div>
@@ -444,8 +446,8 @@ export default function DemoPage() {
                         key={patient.id}
                         className={`rounded-xl border p-4 transition-colors duration-150 ${
                           isFirst
-                            ? 'border-teal-300 bg-teal-50/35'
-                            : 'border-[#DCE5E8] bg-white'
+                            ? 'border-teal-300 bg-teal-50/35 dark:border-teal-700 dark:bg-teal-950/35'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -453,29 +455,29 @@ export default function DemoPage() {
                             <span
                               className={`mt-0.5 flex h-6 min-w-[28px] items-center justify-center rounded-full px-1.5 font-mono text-xs font-bold ${
                                 isFirst
-                                  ? 'bg-teal-700 text-white'
-                                  : 'bg-slate-100 text-slate-700'
+                                  ? 'bg-teal-700 text-white dark:bg-teal-600'
+                                  : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
                               }`}
                             >
                               #{index + 1}
                             </span>
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-sm font-bold text-slate-900">
+                                <p className="text-sm font-bold text-[var(--ink-primary)]">
                                   {patient.name}
                                 </p>
                                 {patient.age && (
-                                  <span className="text-xs text-slate-500">
+                                  <span className="text-xs text-[var(--ink-muted)]">
                                     {patient.age}y
                                   </span>
                                 )}
                                 {isFirst && (
-                                  <span className="rounded-md bg-teal-100 px-1.5 py-0.5 text-[11px] font-semibold text-teal-800">
+                                  <span className="rounded-md bg-teal-100 px-1.5 py-0.5 text-[11px] font-semibold text-teal-800 dark:bg-teal-900/70 dark:text-teal-300">
                                     Next up
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 text-xs text-slate-600">
+                              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                                 {symptomsLabel(patient.symptoms)}
                               </p>
                             </div>
@@ -490,19 +492,19 @@ export default function DemoPage() {
                             target={target}
                           />
 
-                          <span className="font-mono text-xs font-semibold tabular-nums text-slate-600">
+                          <span className="font-mono text-xs font-semibold tabular-nums text-[var(--ink-secondary)]">
                             {patient.level === 1
                               ? 'Immediate priority'
                               : `${patient.ratio.toFixed(2)}× of ${target}m target`}
                           </span>
                         </div>
 
-                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${
                               patient.overdue || patient.level === 1
-                                ? 'bg-red-600'
-                                : 'bg-teal-600'
+                                ? 'bg-red-600 dark:bg-red-500'
+                                : 'bg-teal-600 dark:bg-teal-500'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -518,13 +520,13 @@ export default function DemoPage() {
           {/* Column 3: Doctor Station */}
           <div className="space-y-4">
             <Card>
-              <div className="flex items-center gap-2.5 border-b border-[#DCE5E8] pb-4">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+              <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-slate-700">
                   <StethoscopeIcon className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">Doctor station</h2>
-                  <p className="text-xs text-slate-500">1 patient in room at a time</p>
+                  <h2 className="text-base font-bold text-[var(--ink-primary)]">Doctor station</h2>
+                  <p className="text-xs text-[var(--ink-muted)]">1 patient in room at a time</p>
                 </div>
               </div>
 
@@ -532,10 +534,10 @@ export default function DemoPage() {
                 <div className="mt-4 space-y-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-lg font-bold text-slate-900">
+                      <p className="text-lg font-bold text-[var(--ink-primary)]">
                         {currentPatient.name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[var(--ink-muted)]">
                         {currentPatient.age ? `${currentPatient.age} years old · ` : ''}
                         In consultation
                       </p>
@@ -543,19 +545,19 @@ export default function DemoPage() {
                     <LevelBadge level={currentPatient.level} />
                   </div>
 
-                  <div className="rounded-xl border border-[#DCE5E8] bg-[var(--bg-canvas)] p-3">
-                    <p className="text-xs font-semibold text-slate-500">Symptoms</p>
-                    <p className="mt-1 text-sm text-slate-800">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+                    <p className="text-xs font-semibold text-[var(--ink-muted)]">Symptoms</p>
+                    <p className="mt-1 text-sm text-[var(--ink-primary)]">
                       {symptomsLabel(currentPatient.symptoms)}
                     </p>
                   </div>
 
                   {callReason && (
-                    <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3">
-                      <p className="text-xs font-semibold text-teal-900">
+                    <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3 dark:border-teal-800/80 dark:bg-teal-950/50">
+                      <p className="text-xs font-semibold text-teal-900 dark:text-teal-300">
                         Why selected next
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-teal-950">
+                      <p className="mt-1 text-xs leading-5 text-teal-950 dark:text-teal-200">
                         {callReason}
                       </p>
                     </div>
@@ -568,25 +570,25 @@ export default function DemoPage() {
                 </div>
               ) : (
                 <div className="mt-4 space-y-4">
-                  <div className="rounded-xl border border-dashed border-[#C2D1D6] bg-[var(--bg-canvas)] p-5 text-center">
-                    <p className="text-sm font-semibold text-slate-700">Room available</p>
-                    <p className="mt-1 text-xs text-slate-500">
+                  <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] p-5 text-center">
+                    <p className="text-sm font-semibold text-[var(--ink-secondary)]">Room available</p>
+                    <p className="mt-1 text-xs text-[var(--ink-muted)]">
                       Call the highest-priority patient when ready.
                     </p>
                   </div>
 
                   {nextRecommended && (
-                    <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
+                    <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3.5 dark:border-teal-800/80 dark:bg-teal-950/50">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-teal-900">
+                        <span className="text-xs font-semibold text-teal-900 dark:text-teal-300">
                           Recommended next
                         </span>
                         <LevelBadge level={nextRecommended.level} />
                       </div>
-                      <p className="mt-2 text-base font-bold text-slate-900">
+                      <p className="mt-2 text-base font-bold text-[var(--ink-primary)]">
                         {nextRecommended.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                         {nextRecommended.level === 1
                           ? 'Critical Level 1 — seen immediately'
                           : `Waited ${nextRecommended.waitMinutes}m · ratio ${nextRecommended.ratio.toFixed(2)}×`}
@@ -607,14 +609,14 @@ export default function DemoPage() {
 
             {completedPatients.length > 0 && (
               <Card>
-                <h3 className="text-sm font-bold text-slate-900">Recently seen</h3>
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Recently seen</h3>
                 <ul className="mt-3 space-y-2">
                   {completedPatients.map((p) => (
                     <li
                       key={p.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[#DCE5E8] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
                     >
-                      <span className="font-semibold text-slate-800">{p.name}</span>
+                      <span className="font-semibold text-[var(--ink-primary)]">{p.name}</span>
                       <LevelBadge level={p.level} />
                     </li>
                   ))}

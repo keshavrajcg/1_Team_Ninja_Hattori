@@ -41,14 +41,14 @@ export function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="border-b border-[#DCE5E8] bg-[var(--bg-canvas)] px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+      className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-16 transition-colors duration-200 sm:px-6 lg:px-8 lg:py-20"
     >
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-slate-900 sm:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-4xl">
             How the decision engine works
           </h2>
-          <p className="mt-3 text-base leading-7 text-slate-600">
+          <p className="mt-3 text-base leading-7 text-[var(--ink-secondary)]">
             Every walk-in patient receives a clinical triage level (L1–L4) based on symptoms.
             Instead of pure first-come-first-served or strict severity-only, TriageQ balances both.
           </p>
@@ -63,23 +63,23 @@ export function HowItWorks() {
             return (
               <div
                 key={level}
-                className="flex flex-col justify-between rounded-2xl border border-[#DCE5E8] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+                className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <LevelBadge level={level} />
-                    <span className="font-mono text-xs font-semibold text-slate-500">
+                    <span className="font-mono text-xs font-semibold text-[var(--ink-muted)]">
                       {target === 0 ? '0m SLA' : `${target}m SLA`}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-900">
+                  <h3 className="mt-4 text-base font-bold text-[var(--ink-primary)]">
                     L{level} · {label}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{rule}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-[var(--ink-secondary)]">{rule}</p>
                 </div>
 
-                <p className="mt-4 border-t border-[#DCE5E8] pt-3 text-xs leading-5 text-slate-500">
-                  <span className="font-semibold text-slate-700">Examples: </span>
+                <p className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs leading-5 text-[var(--ink-muted)]">
+                  <span className="font-semibold text-[var(--ink-secondary)]">Examples: </span>
                   {examples}
                 </p>
               </div>
@@ -88,28 +88,28 @@ export function HowItWorks() {
         </div>
 
         {/* Interactive Urgency Ratio Simulator */}
-        <div className="mt-10 rounded-2xl border border-[#DCE5E8] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8">
+        <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-200 dark:shadow-[0_1px_3px_rgba(0,0,0,0.35)] sm:p-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
             <div>
-              <h3 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              <h3 className="text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
                 Why nobody is left waiting forever
               </h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
+              <p className="mt-3 text-sm leading-6 text-[var(--ink-secondary)] sm:text-base">
                 For Levels 2–4, priority is ranked by{' '}
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-sm font-semibold text-slate-900">
+                <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-sm font-semibold text-[var(--ink-primary)]">
                   Urgency Ratio = Minutes Waited ÷ Target Wait
                 </code>
-                . Once a patient&apos;s ratio hits <span className="font-semibold text-red-700">1.00×</span>,
-                they are marked <span className="font-semibold text-red-700">Overdue</span> and
+                . Once a patient&apos;s ratio hits <span className="font-semibold text-red-700 dark:text-red-400">1.00×</span>,
+                they are marked <span className="font-semibold text-red-700 dark:text-red-400">Overdue</span> and
                 automatically overtake newly arriving non-critical cases.
               </p>
 
               <div className="mt-6">
                 <div className="flex items-center justify-between text-sm">
-                  <label htmlFor="clock-slider" className="font-semibold text-slate-800">
+                  <label htmlFor="clock-slider" className="font-semibold text-[var(--ink-primary)]">
                     Clinic clock elapsed
                   </label>
-                  <span className="font-mono font-bold tabular-nums text-teal-700">
+                  <span className="font-mono font-bold tabular-nums text-teal-700 dark:text-teal-400">
                     {simulatedClock} min
                   </span>
                 </div>
@@ -120,9 +120,9 @@ export function HowItWorks() {
                   max={75}
                   value={simulatedClock}
                   onChange={(e) => setSimulatedClock(Number(e.target.value))}
-                  className="mt-2 h-2 w-full cursor-pointer accent-teal-700"
+                  className="mt-2 h-2 w-full cursor-pointer accent-teal-700 dark:accent-teal-400"
                 />
-                <div className="mt-1 flex justify-between font-mono text-[11px] text-slate-400">
+                <div className="mt-1 flex justify-between font-mono text-[11px] text-[var(--ink-muted)]">
                   <span>0m</span>
                   <span>30m (L2 arrives)</span>
                   <span>60m (L4 overdue)</span>
@@ -131,40 +131,40 @@ export function HowItWorks() {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-xl border border-[#DCE5E8] bg-[var(--bg-canvas)] p-4 sm:p-5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 transition-colors duration-200 sm:p-5">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink-muted)]">
                 <span>Live comparison</span>
-                <span className="text-teal-700">
+                <span className="text-teal-700 dark:text-teal-400">
                   Seen first: {mildWins ? 'Ananya (L4 Mild)' : 'Priya (L2 Urgent)'}
                 </span>
               </div>
 
-              <div className={`rounded-xl border bg-white p-3.5 ${mildWins ? 'border-teal-300 ring-1 ring-teal-200' : 'border-[#DCE5E8]'}`}>
+              <div className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-colors duration-200 ${mildWins ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70' : 'border-[var(--border-subtle)]'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <LevelBadge level={4} />
-                    <span className="text-sm font-bold text-slate-900">Ananya (Mild cold)</span>
+                    <span className="text-sm font-bold text-[var(--ink-primary)]">Ananya (Mild cold)</span>
                   </div>
-                  <span className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                  <span className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                     {mildRatio.toFixed(2)}×
                   </span>
                 </div>
-                <p className="mt-1.5 font-mono text-xs text-slate-500">
+                <p className="mt-1.5 font-mono text-xs text-[var(--ink-muted)]">
                   Waited {mildWait}m ÷ 60m target {mildRatio >= 1 ? '· OVERDUE' : ''}
                 </p>
               </div>
 
-              <div className={`rounded-xl border bg-white p-3.5 ${!mildWins ? 'border-teal-300 ring-1 ring-teal-200' : 'border-[#DCE5E8]'}`}>
+              <div className={`rounded-xl border bg-[var(--bg-surface)] p-3.5 transition-colors duration-200 ${!mildWins ? 'border-teal-300 ring-1 ring-teal-200 dark:border-teal-700 dark:ring-teal-800/70' : 'border-[var(--border-subtle)]'}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <LevelBadge level={2} />
-                    <span className="text-sm font-bold text-slate-900">Priya (High fever, arrived at 30m)</span>
+                    <span className="text-sm font-bold text-[var(--ink-primary)]">Priya (High fever, arrived at 30m)</span>
                   </div>
-                  <span className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                  <span className="font-mono text-sm font-bold tabular-nums text-[var(--ink-primary)]">
                     {urgentRatio.toFixed(2)}×
                   </span>
                 </div>
-                <p className="mt-1.5 font-mono text-xs text-slate-500">
+                <p className="mt-1.5 font-mono text-xs text-[var(--ink-muted)]">
                   Waited {urgentWait}m ÷ 10m target {urgentRatio >= 1 ? '· OVERDUE' : ''}
                 </p>
               </div>
