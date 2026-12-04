@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id        String    @id @default(cuid())
+  name      String
+  age       Int
+  symptoms  String[]  @default([])
+  level     Int
+  status    String    @default("waiting")
+  arrivedAt DateTime  @default(now())
+  calledAt  DateTime?
+  doneAt    DateTime?
+
+  @@index([status, level, arrivedAt])
+}
+
+model QueueLock {
+  id        String   @id @default("main")
+  updatedAt DateTime @updatedAt
+}

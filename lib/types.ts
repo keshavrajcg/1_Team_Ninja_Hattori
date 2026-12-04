@@ -16,6 +16,8 @@ export interface Patient {
   id: string;
   name: string;
   level: Level;
+  age?: number;
+  symptoms?: string[];
   status: PatientStatus;
   /** Unix timestamp in milliseconds when the patient arrived */
   arrivedAt: number;
