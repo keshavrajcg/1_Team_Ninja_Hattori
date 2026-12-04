@@ -51,13 +51,13 @@ export function WaitTimer({ arrivedAt, target, className = '' }: WaitTimerProps)
       role="timer"
       aria-label={`Wait time ${minutes} minutes ${seconds} seconds${isOverdue ? ', Overdue' : ''}`}
       className={`inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums ${
-        isOverdue ? 'text-red-700' : 'text-slate-700'
+        isOverdue ? 'text-red-700 dark:text-red-400' : 'text-[var(--ink-secondary)]'
       } ${className}`.trim()}
     >
       <ClockIcon className="h-3.5 w-3.5 shrink-0" />
       <span>{formattedTime}</span>
       {isOverdue && (
-        <span className="rounded-md border border-red-200 bg-red-50 px-1.5 py-0.5 font-sans text-[11px] font-semibold text-red-800">
+        <span className="rounded-md border border-red-200 bg-red-50 px-1.5 py-0.5 font-sans text-[11px] font-semibold text-red-800 dark:border-red-800/80 dark:bg-red-950/70 dark:text-red-300">
           Overdue
         </span>
       )}
