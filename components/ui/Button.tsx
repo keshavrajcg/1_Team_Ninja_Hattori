@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Visual style variant */
@@ -9,14 +9,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-blue-600 text-white border-transparent hover:bg-blue-700 focus-visible:ring-blue-600',
+    'bg-teal-700 text-white border-transparent hover:bg-teal-800 focus-visible:ring-teal-700',
   secondary:
-    'bg-white text-slate-800 border-slate-300 hover:bg-slate-50 focus-visible:ring-slate-500',
+    'bg-white text-slate-800 border-[#DCE5E8] hover:bg-slate-50 hover:border-[#C2D1D6] focus-visible:ring-teal-700',
+  ghost:
+    'bg-transparent text-slate-700 border-transparent hover:bg-slate-100 focus-visible:ring-teal-700',
 };
 
 /**
- * Simple, mobile-friendly button with primary and secondary variants.
- * Includes a 44px minimum touch target height and visible keyboard focus ring.
+ * Accessible, tactile button with 44px minimum touch target height
+ * and exponential ease-out press feedback.
  */
 export function Button({
   variant = 'primary',
@@ -28,7 +30,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-[44px] items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${VARIANT_CLASSES[variant]} ${className}`.trim()}
       {...props}
     >
       {children}

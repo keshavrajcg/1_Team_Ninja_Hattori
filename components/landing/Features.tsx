@@ -1,77 +1,87 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import Link from 'next/link';
+import { ArrowRightIcon, ClockIcon, StethoscopeIcon, UserPlusIcon } from '@/components/ui/Icons';
 
-const FEATURES = [
+const STATIONS = [
   {
-    title: "Live Waiting Timers",
+    title: 'Reception Check-In',
     description:
-      "Every patient card ticks up in real time from their arrival timestamp, staying accurate even if a browser tab sleeps.",
-    tag: "Real-Time",
+      'Staff enter patient name, age, and symptoms. Triage level (L1–L4) and target wait time are assigned automatically.',
+    href: '/reception',
+    cta: 'Open Reception',
+    icon: UserPlusIcon,
   },
   {
-    title: "Overdue Alerts",
+    title: 'Waiting Room Board',
     description:
-      "As soon as a patient's urgency ratio reaches 1.0 or higher, their card highlights in red with a clear Overdue badge.",
-    tag: "Visibility",
+      'Displays each patient’s live ticking wait timer, urgency ratio, and overdue protection status in real time.',
+    href: '/queue',
+    cta: 'Open Live Queue',
+    icon: ClockIcon,
   },
   {
-    title: '"Call Next" With the Reason',
+    title: 'Doctor Station',
     description:
-      "The queue surfaces who should be seen next and explains why—whether due to critical L1 status or the highest wait ratio.",
-    tag: "Explainable",
-  },
-  {
-    title: "Fair for Mild Cases",
-    description:
-      "Urgent patients go first, but L3 and L4 patients steadily gain ratio over time so routine visits are never starved.",
-    tag: "Fairness",
+      'Shows the active consultation, recommends who should be seen next, and explains the exact reason why.',
+    href: '/doctor',
+    cta: 'Open Doctor View',
+    icon: StethoscopeIcon,
   },
 ];
 
 export function Features() {
   return (
     <section
-      id="features"
-      className="flex min-h-screen flex-col justify-center px-4 py-20 sm:px-6 lg:px-8"
+      id="stations"
+      className="bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Built for Clarity Under Pressure
-          </h2>
-          <p className="mt-4 text-base text-slate-200 sm:text-lg">
-            Designed for a single-doctor clinic where both staff and patients
-            deserve to know what happens next.
-          </p>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feature) => (
-            <div
-              key={feature.title}
-              className="flex flex-col justify-between rounded-xl border border-white/15 bg-white/10 p-6 backdrop-blur-md"
-            >
-              <div>
-                <span className="inline-block rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-blue-200">
-                  {feature.tag}
-                </span>
-                <h3 className="mt-4 text-lg font-semibold text-white">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-200">
-                  {feature.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-12 text-center">
-          <Link href="/queue" className="inline-flex">
-            <Button className="px-6 py-3 text-base font-semibold">
-              Open Dashboard
-            </Button>
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-slate-900 sm:text-4xl">
+              Three stations, or one unified Command Center
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600">
+              Run each clinic role on its own screen, or launch the single-screen
+              Command Center to test walk-ins, time jumps, and doctor calls together.
+            </p>
+          </div>
+          <Link
+            href="/demo"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800"
+          >
+            Launch Command Center
+            <ArrowRightIcon className="h-4 w-4" />
           </Link>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {STATIONS.map((station) => {
+            const Icon = station.icon;
+            return (
+              <Link
+                key={station.href}
+                href={station.href}
+                className="group flex flex-col justify-between rounded-2xl border border-[#DCE5E8] bg-[var(--bg-canvas)] p-6 transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-teal-300 hover:bg-white"
+              >
+                <div>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DCE5E8] bg-white text-teal-700">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900">
+                    {station.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    {station.description}
+                  </p>
+                </div>
+
+                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 group-hover:text-teal-800">
+                  {station.cta}
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
