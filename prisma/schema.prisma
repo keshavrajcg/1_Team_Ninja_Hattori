@@ -22,5 +22,6 @@ model Patient {
 }
 
 model QueueLock {
-  id String @id @default("main")
+  id        String   @id @default("main")
+  updatedAt DateTime @updatedAt
 }
