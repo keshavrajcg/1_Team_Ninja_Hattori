@@ -1,3 +1,5 @@
+# 1_Team_Ninja_Hattori
+Krish
 # TriageQ
 
 A browser-based clinic triage queue that decides who is seen next and prevents anyone from waiting too long.
