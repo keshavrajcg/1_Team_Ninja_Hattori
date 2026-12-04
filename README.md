@@ -183,3 +183,27 @@ Team: `<TEAM NAME>` | Contact: `<CONTACT>` | Hackathon: HackManthan 2026 (Coding
 ## AI usage disclosure
 
 AI tools were used as assistants. The team reviewed and understands all code.
+
+
+## Live Queue and Landing Page (Krish)
+
+**What I built**
+- `/queue`: a live list of every waiting patient. Each card shows the name, level badge,
+  a live waiting timer and the urgency ratio.
+- Overdue patients (ratio of 1 or more) get a red border and an "Overdue" badge.
+  The patient picked to go next gets a "Next up" marker.
+- Loading, empty ("No patients waiting") and error ("Could not load queue") states.
+- `/`: landing page with a hero, "How it works" (the 4 levels and the urgency ratio),
+  a features section and an "Open Dashboard" button linking to `/queue`.
+
+**How it works**
+- The page fetches `GET /api/queue` on load and then every 5 seconds with `setInterval`.
+  The interval is cleared when the page unmounts.
+- Each timer computes elapsed time from the patient's `arrivedAt`, not by counting ticks,
+  so it stays correct even if the tab sleeps.
+- A patient is overdue when minutes waited divided by the level's target wait is 1 or more.
+  This stops mild cases from waiting forever.
+- The layout is one column on phones and more columns on larger screens.
+
+**Files:** `app/queue/`, `app/page.tsx`, `components/landing/`
+**Libraries added:** none beyond Next.js, React and Tailwind (list any others with their licences).
