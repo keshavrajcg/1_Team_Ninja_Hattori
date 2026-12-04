@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriageQ — Clinic Queue &amp; Triage OS</title>
+  <style>
+    :root {
+      --bg: #f0f5fa;
+      --bg-dot: rgba(15, 41, 66, 0.06);
+      --bg-glow-1: rgba(2, 132, 199, 0.09);
+      --bg-glow-2: rgba(13, 148, 136, 0.09);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0b2545;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --row-next: #f0f9ff;
+      --row-overdue: #fff5f5;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070c17;
+      --bg-dot: rgba(148, 163, 184, 0.08);
+      --bg-glow-1: rgba(56, 189, 248, 0.12);
+      --bg-glow-2: rgba(45, 212, 191, 0.10);
+      --surface: #0f172a;
+      --surface-soft: #1e293b;
+      --navy: #f8fafc;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0ea5e9;
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.15);
+      --row-next: rgba(56, 189, 248, 0.10);
+      --row-overdue: rgba(248, 113, 113, 0.10);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 14px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, var(--bg-glow-1), transparent 38%),
+        radial-gradient(circle at 88% 82%, var(--bg-glow-2), transparent 40%),
+        radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -14px, 0) scale(1.05); }
+    }
+
+    /* Ambient Background Layer (Mesh Orbs + Clinical Grid + Faint ECG) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--bg-dot) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-dot) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 90%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: floatOrb 18s ease-in-out infinite;
+    }
+
+    .ambient-orb-1 {
+      width: 520px;
+      height: 520px;
+      top: -120px;
+      left: -80px;
+      background: var(--bg-glow-1);
+    }
+
+    .ambient-orb-2 {
+      width: 480px;
+      height: 480px;
+      bottom: -140px;
+      right: -60px;
+      background: var(--bg-glow-2);
+      animation-delay: -9s;
+    }
+
+    .ambient-ecg {
+      position: absolute;
+      bottom: 18px;
+      right: 24px;
+      width: 340px;
+      opacity: 0.07;
+      color: var(--teal);
+    }
+
+    .topbar, .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Top Header & Navigation */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--navy), var(--primary));
+      color: #fff; font-weight: 800; font-size: 1.15rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+    .brand p { font-size: 0.74rem; color: var(--muted); }
+
+    /* Mode Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-pill {
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .tab-pill.danger { background: var(--red-soft); color: var(--red); }
+
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: #0f766e; }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+
+    /* Container & Views */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 24px 36px;
+    }
+
+    .view { display: none; flex-direction: column; gap: 18px; }
+    .view.active { display: flex; animation: tabEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .kpi-card.kpi-overdue-active { background: #fef2f2; border-color: #fca5a5; }
+    .kpi-label { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; color: var(--navy); }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); }
+    .kpi-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 13px 18px; border-radius: 12px;
+      background: var(--red-soft); border: 1px solid #fecaca; color: #991b1b;
+    }
+    .alert-banner.visible { display: flex; }
+
+    /* Panels & Split Grid */
+    .workspace { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; align-items: start; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .doctor-panel { position: sticky; top: 84px; border-top: 4px solid var(--teal); }
+    .panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .panel-head h2 { font-size: 1.05rem; font-weight: 800; color: var(--navy); }
+    .panel-head p { font-size: 0.77rem; color: var(--muted); }
+
+    /* Priority Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-l1 { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .badge-l2 { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .badge-l3 { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .badge-l4 { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+    .badge-next { background: var(--primary); color: #fff; }
+    .badge-warn { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      text-align: left; padding: 10px; font-size: 0.74rem; color: var(--muted);
+      font-weight: 700; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr.q-row:hover { background: var(--surface-soft); }
+    tr.q-row.next-row { background: var(--row-next); }
+    tr.q-row.overdue-row { background: var(--row-overdue); }
+    [data-theme="dark"] .kpi-card.kpi-overdue-active { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.35); }
+    [data-theme="dark"] .alert-banner { color: #fecaca; border-color: rgba(248, 113, 113, 0.4); }
+    [data-theme="dark"] .btn-primary { color: #06131f; font-weight: 700; }
+    [data-theme="dark"] .reason-box { color: #99f6e4; border-color: rgba(45, 212, 191, 0.3); }
+    [data-theme="dark"] input[type="text"],
+    [data-theme="dark"] input[type="number"],
+    [data-theme="dark"] input[type="time"],
+    [data-theme="dark"] textarea { color: var(--text); border-color: var(--border); background: var(--surface-soft); }
+
+    .sla-track { margin-top: 5px; width: 100px; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .sla-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    /* Doctor's Panel */
+    .next-up-box {
+      background: var(--sky-soft); border: 1px solid #bae6fd; border-radius: 12px;
+      padding: 12px 14px; font-size: 0.82rem;
+    }
+    .consult-card {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .reason-box {
+      background: var(--teal-soft); border: 1px solid #99f6e4; border-radius: 10px;
+      padding: 11px 13px; font-size: 0.8rem; color: #115e59;
+    }
+    .meta-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; font-size: 0.8rem;
+    }
+    .meta-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .meta-val { font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* Registration Form View */
+    .reg-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+    .form-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .field-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="number"], input[type="time"], textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.86rem; font-family: inherit; background: var(--surface);
+    }
+    .symptom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 14px; }
+    .symptom-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.8rem; cursor: pointer;
+    }
+    .symptom-pill.checked { background: var(--teal-soft); border-color: var(--teal); font-weight: 600; }
+
+    /* Waiting Room Digital Signage (TV Display) */
+    .tv-board {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .tv-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    .tv-sub { font-size: 0.82rem; color: var(--muted); }
+    .tv-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; }
+    .tv-now-card {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #ffffff;
+      border-radius: 16px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; min-height: 240px;
+    }
+    .tv-token { font-size: 2.6rem; font-weight: 800; letter-spacing: 0.02em; }
+    .tv-queue-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: var(--navy); }
+    .tv-queue-list { display: flex; flex-direction: column; gap: 10px; }
+    .tv-queue-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .tv-info-bar {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px;
+      font-size: 0.86rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+
+    .empty-box {
+      border: 1px dashed #cbd5e1; border-radius: 12px; padding: 28px 16px;
+      text-align: center; color: var(--muted); font-size: 0.84rem; background: var(--surface-soft);
+    }
+
+    .disclaimer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 18px; }
+
+    /* Lower 3-Card Insights Row */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .mini-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+
+    .dist-row { margin-bottom: 10px; }
+    .dist-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; }
+    .dist-track { height: 7px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+    .dist-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    @media (max-width: 1024px) {
+      .workspace, .reg-grid, .tv-grid, .insights-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .doctor-panel { position: static; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .form-row, .symptom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Clinical Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-grid"></div>
+    <svg class="ambient-ecg" viewBox="0 0 320 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 36 H70 L84 36 L94 14 L106 54 L118 22 L128 36 H210 L224 36 L234 10 L246 56 L258 20 L268 36 H320" />
+    </svg>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">+</div>
+        <div>
+          <h1>TriageQ — Clinic Triage OS</h1>
+          <p id="live-clock">Single-doctor clinic · Urgency-first queue &amp; wait-time protection</p>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard', this)">Doctor Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('register', this)">+ Patient Registration</button>
+        <button class="tab-btn" onclick="switchTab('waiting-tv', this)">Waiting Room Display</button>
+        <button class="tab-btn" onclick="switchTab('monitoring', this)">
+          Monitoring &amp; Escalation
+          <span class="tab-pill danger" id="tab-esc-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-outline" id="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+        <button class="btn btn-outline" onclick="simulateWait(15)">⏱ Simulate +15m</button>
+        <button class="btn btn-primary" onclick="loadDemoPatients()">Load Demo (6)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DOCTOR DASHBOARD -->
+    <section id="tab-dashboard" class="view active">
+      <!-- Critical & Escalation Alert Banner -->
+      <div id="critical-banner" class="alert-banner">
+        <div>
+          <strong id="critical-banner-title">Critical / Overdue Attention Needed</strong>
+          <div id="critical-banner-text" style="font-size:0.8rem; margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-danger-soft" onclick="handleCallNext()">Call Highest Priority</button>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Waiting Patients</div>
+            <div class="kpi-val" id="kpi-waiting">0</div>
+            <div class="kpi-sub" id="kpi-seats">0 of 15 seats occupied</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--sky-soft); color:var(--sky);">🪑</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Critical Alerts (L1)</div>
+            <div class="kpi-val" style="color:var(--red);" id="kpi-critical">0</div>
+            <div class="kpi-sub">Immediate clinical attention</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--red-soft); color:var(--red);">⚡</div>
+        </div>
+        <div class="kpi-card" id="kpi-overdue-card">
+          <div>
+            <div class="kpi-label">Overdue / Escalated</div>
+            <div class="kpi-val" id="kpi-overdue">0</div>
+            <div class="kpi-sub">Awaiting reassessment or call</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--amber-soft); color:var(--amber);">⏳</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Patients Seen Today</div>
+            <div class="kpi-val" style="color:var(--emerald);" id="kpi-done">0</div>
+            <div class="kpi-sub" id="kpi-avg-wait">Avg wait: 00:00 min</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--emerald-soft); color:var(--emerald);">✓</div>
+        </div>
+      </div>
+
+      <!-- Main Split: Smart Waiting Queue + Doctor's Panel -->
+      <div class="workspace">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Smart Patient Prioritisation &amp; Live Queue</h2>
+              <p>Ordered by clinical urgency (Critical → Low) and wait-time SLA ratio</p>
+            </div>
+            <span class="badge badge-l3" id="queue-pill">0 waiting</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Token &amp; Patient</th>
+                  <th>Chief Complaint</th>
+                  <th>Priority</th>
+                  <th>Arrival &amp; Wait</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="queue-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Doctor's Panel -->
+        <aside class="panel doctor-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Doctor&rsquo;s Panel</h2>
+              <p>Current consultation &amp; next patient</p>
+            </div>
+            <span class="badge badge-l4" id="doctor-badge">Ready</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div id="next-up-preview"></div>
+            <button id="call-next-btn" class="btn btn-teal" style="width:100%;" onclick="handleCallNext()" disabled>
+              Call Next Patient
+            </button>
+            <div id="call-reason-box"></div>
+            <div id="doctor-current-box"></div>
+            <div class="mini-stat-grid" id="doctor-mini-stats"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Lower 3-Card Clinical Insights Row -->
+      <div class="insights-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Triage Level Breakdown</h2>
+              <p>Live distribution of waiting room urgency</p>
+            </div>
+          </div>
+          <div id="insight-breakdown"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Priority &amp; SLA Rules</h2>
+              <p>How TriageQ prevents long waits</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem;">
+            <div class="mini-stat" style="display:flex; justify-content:space-between;"><span><strong>L1 Critical</strong> (Chest pain, bleeding)</span><span class="badge badge-l1">0m Immediate</span></div>
+            <div class="mini-stat" style="display:flex; justify-content:space-between;"><span><strong>L2 Urgent</strong> (High fever, fracture)</span><span class="badge badge-l2">10m Target</span></div>
+            <div class="mini-stat" style="display:flex; justify-content:space-between;"><span><strong>L3 Moderate</strong> (Vomiting, cough)</span><span class="badge badge-l3">30m Target</span></div>
+            <div class="mini-stat" style="display:flex; justify-content:space-between;"><span><strong>L4 Low</strong> (Mild cold, sore throat)</span><span class="badge badge-l4">60m Target</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Completed Today</h2>
+              <p>Recent consultations finished</p>
+            </div>
+            <span class="badge badge-l4" id="completed-pill">0 done</span>
+          </div>
+          <div id="insight-completed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PATIENT REGISTRATION -->
+    <section id="tab-register" class="view">
+      <div class="reg-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Patient Registration</h2>
+              <p>Record walk-in patient details, symptoms, and initial staff observations</p>
+            </div>
+            <span class="badge badge-l3" id="reg-token-preview">Token: TQ-1047</span>
+          </div>
+
+          <form onsubmit="handleRegister(event)">
+            <div class="form-row">
+              <div>
+                <label class="field-label" for="r-name">Patient Name or ID</label>
+                <input id="r-name" type="text" required placeholder="e.g. Asha Sharma" />
+              </div>
+              <div>
+                <label class="field-label" for="r-age">Age</label>
+                <input id="r-age" type="number" min="0" max="120" required placeholder="42" />
+              </div>
+              <div>
+                <label class="field-label" for="r-arrival">Arrival Time</label>
+                <input id="r-arrival" type="time" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <label class="field-label" for="r-complaint">Chief Complaint</label>
+              <input id="r-complaint" type="text" placeholder="e.g. Sudden chest tightness for 20 minutes" />
+            </div>
+
+            <label class="field-label">Symptom Information (Auto-computes Priority)</label>
+            <div class="symptom-grid" id="reg-symptoms"></div>
+
+            <div style="margin-bottom:16px;">
+              <label class="field-label" for="r-obs">Initial Observations (Authorised Staff)</label>
+              <textarea id="r-obs" rows="2" placeholder="e.g. BP 148/92, SpO2 95%, Temp 101.2°F, appears anxious"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Register &amp; Add to Priority Queue</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Live Triage Preview</h2>
+              <p>Calculated priority &amp; target wait SLA</p>
+            </div>
+          </div>
+          <div class="consult-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.85rem; font-weight:700;">Assigned Urgency</span>
+              <span id="reg-level-badge" class="badge badge-l4">Low (L4)</span>
+            </div>
+            <p id="reg-level-desc" style="font-size:0.82rem; color:var(--muted);">
+              Non-urgent assessment — 60 min target wait SLA.
+            </p>
+            <div style="font-size:0.78rem; color:var(--muted); border-top:1px solid var(--border); padding-top:10px;">
+              <strong>Priority Rules:</strong><br/>
+              • <strong>Critical (L1):</strong> Immediate clinical attention (0m)<br/>
+              • <strong>Urgent (L2):</strong> Prompt assessment (10m SLA)<br/>
+              • <strong>Moderate (L3):</strong> Routine assessment (30m SLA)<br/>
+              • <strong>Low (L4):</strong> Non-urgent assessment (60m SLA)
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WAITING ROOM DISPLAY (PRIVACY-FRIENDLY TV SCREEN) -->
+    <section id="tab-waiting-tv" class="view">
+      <div class="tv-board">
+        <div class="tv-header">
+          <div>
+            <h2 style="font-size:1.35rem; font-weight:800;">Waiting Room Display — OPD 1</h2>
+            <p class="tv-sub">Privacy-friendly patient identification using Token Numbers &amp; Initials</p>
+          </div>
+          <span class="badge badge-l4" style="font-size:0.82rem;">● Live Display</span>
+        </div>
+
+        <div class="tv-grid">
+          <div class="tv-now-card" id="tv-now-card"></div>
+
+          <div>
+            <h3 class="tv-queue-title">
+              Next Patient Queue
+            </h3>
+            <div class="tv-queue-list" id="tv-queue-list"></div>
+          </div>
+        </div>
+
+        <div class="tv-info-bar">
+          <span>ℹ️ <strong>General Waiting Info:</strong> Patients are called by clinical urgency, not arrival order.</span>
+          <span>⚠️ Please notify the reception desk immediately if your symptoms worsen.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PATIENT MONITORING & ESCALATION -->
+    <section id="tab-monitoring" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Patient Monitoring &amp; Escalation</h2>
+            <p>Long-waiting indicators, overdue assessment warnings, and staff reassessment controls</p>
+          </div>
+          <span class="badge badge-l1" id="mon-count-pill">0 flagged</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token &amp; Patient</th>
+                <th>Priority</th>
+                <th>Waiting Duration</th>
+                <th>Escalation Status</th>
+                <th>Staff Action</th>
+              </tr>
+            </thead>
+            <tbody id="mon-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      Decision support only — not medical advice. Always apply clinical judgment.
+    </p>
+  </main>
+
+  <script>
+    const LEVEL_TARGETS = { 1: 0, 2: 10, 3: 30, 4: 60 };
+    const LEVEL_NAMES = { 1: 'Critical', 2: 'Urgent', 3: 'Moderate', 4: 'Low' };
+    const LEVEL_DESCS = {
+      1: 'Critical — immediate clinical attention required.',
+      2: 'Urgent — prompt assessment within 10 min target SLA.',
+      3: 'Moderate — routine assessment within 30 min target SLA.',
+      4: 'Low — non-urgent assessment within 60 min target SLA.',
+    };
+
+    const SYMPTOMS = [
+      { id: 'chest_pain', label: 'Chest pain', level: 1 },
+      { id: 'severe_breathlessness', label: 'Severe breathlessness', level: 1 },
+      { id: 'unconscious', label: 'Unconscious', level: 1 },
+      { id: 'heavy_bleeding', label: 'Heavy bleeding', level: 1 },
+      { id: 'high_fever', label: 'High fever', level: 2 },
+      { id: 'fracture', label: 'Fracture', level: 2 },
+      { id: 'vomiting', label: 'Vomiting', level: 3 },
+      { id: 'persistent_cough', label: 'Persistent cough', level: 3 },
+      { id: 'cold', label: 'Mild cold', level: 4 },
+      { id: 'sore_throat', label: 'Sore throat', level: 4 },
+      { id: 'mild_headache', label: 'Mild headache', level: 4 },
+    ];
+
+    let patients = [];
+    let selectedSymptoms = new Set();
+    let callReason = null;
+    let seq = 1041;
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      document.getElementById(`tab-${id}`).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'register') renderRegSymptoms();
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function renderRegSymptoms() {
+      document.getElementById('reg-token-preview').textContent = `Token: TQ-${seq}`;
+      const box = document.getElementById('reg-symptoms');
+      box.innerHTML = SYMPTOMS.map((s) => {
+        const checked = selectedSymptoms.has(s.id);
+        return `
+          <label class="symptom-pill ${checked ? 'checked' : ''}">
+            <span style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSymptom('${s.id}')" />
+              <span>${s.label}</span>
+            </span>
+            <span class="badge badge-l${s.level}">${LEVEL_NAMES[s.level]}</span>
+          </label>`;
+      }).join('');
+
+      const lvl = getComputedLevel();
+      const badge = document.getElementById('reg-level-badge');
+      badge.className = `badge badge-l${lvl}`;
+      badge.textContent = `${LEVEL_NAMES[lvl]} (L${lvl})`;
+      document.getElementById('reg-level-desc').textContent = LEVEL_DESCS[lvl];
+    }
+
+    function toggleSymptom(id) {
+      if (selectedSymptoms.has(id)) selectedSymptoms.delete(id);
+      else selectedSymptoms.add(id);
+      renderRegSymptoms();
+    }
+
+    function getComputedLevel() {
+      if (selectedSymptoms.size === 0) return 4;
+      let min = 4;
+      selectedSymptoms.forEach((id) => {
+        const found = SYMPTOMS.find((s) => s.id === id);
+        if (found && found.level < min) min = found.level;
+      });
+      return min;
+    }
+
+    function urgencyRatio(p, now) {
+      if (p.level === 1) return 999;
+      return Math.max(0, (now - p.arrivedAt) / 60000) / LEVEL_TARGETS[p.level];
+    }
+
+    function formatDuration(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} min`;
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function toInitials(name) {
+      return name.split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase() + '.').join(' ');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('r-name').value.trim();
+      const age = parseInt(document.getElementById('r-age').value, 10);
+      const arrivalVal = document.getElementById('r-arrival').value;
+      const complaintInput = document.getElementById('r-complaint').value.trim();
+      const obs = document.getElementById('r-obs').value.trim();
+      if (!name || isNaN(age)) return;
+
+      let arrivedAt = Date.now();
+      if (arrivalVal) {
+        const [hh, mm] = arrivalVal.split(':').map(Number);
+        const d = new Date();
+        d.setHours(hh, mm, 0, 0);
+        arrivedAt = d.getTime();
+      }
+
+      const labels = SYMPTOMS.filter((s) => selectedSymptoms.has(s.id)).map((s) => s.label);
+      const complaint = complaintInput || (labels.length ? labels.join(', ') : 'General checkup');
+
+      patients.push({
+        id: `TQ-${seq++}`,
+        name,
+        age,
+        complaint,
+        observations: obs || 'Recorded at intake desk',
+        level: getComputedLevel(),
+        status: 'waiting',
+        arrivedAt,
+        reassessed: false,
+      });
+
+      document.getElementById('r-name').value = '';
+      document.getElementById('r-age').value = '';
+      document.getElementById('r-arrival').value = '';
+      document.getElementById('r-complaint').value = '';
+      document.getElementById('r-obs').value = '';
+      selectedSymptoms.clear();
+      switchTab('dashboard', document.querySelector('.tab-btn'));
+    }
+
+    function loadDemoPatients() {
+      const now = Date.now();
+      const demos = [
+        { name: 'Vikram Malhotra', age: 61, complaint: 'Sudden chest pain & mild dyspnea', observations: 'BP 158/94, SpO2 94%', level: 1, arrivedAt: now - 3 * 60000 },
+        { name: 'Rohan Deshmukh', age: 44, complaint: 'High fever (103°F) & chills', observations: 'Temp 103.1°F, HR 104', level: 2, arrivedAt: now - 14 * 60000 },
+        { name: 'Priya Nair', age: 29, complaint: 'Suspected wrist fracture', observations: 'Swelling, pain 7/10', level: 2, arrivedAt: now - 5 * 60000 },
+        { name: 'Sneha Joshi', age: 35, complaint: 'Persistent vomiting & cough', observations: 'Mild dehydration', level: 3, arrivedAt: now - 34 * 60000 },
+        { name: 'Rahul Verma', age: 52, complaint: 'Persistent cough for 5 days', observations: 'SpO2 98%, afebrile', level: 3, arrivedAt: now - 10 * 60000 },
+        { name: 'Meera Iyer', age: 24, complaint: 'Mild cold & sore throat', observations: 'Vitals stable', level: 4, arrivedAt: now - 18 * 60000 },
+      ];
+      demos.forEach((d) => patients.push({ id: `TQ-${seq++}`, ...d, status: 'waiting', reassessed: false }));
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function simulateWait(minutes) {
+      patients.forEach((p) => {
+        if (p.status === 'waiting') p.arrivedAt -= minutes * 60000;
+      });
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function escalatePatient(id) {
+      const p = patients.find((x) => x.id === id);
+      if (p && p.level > 1) {
+        p.level = p.level - 1;
+        p.reassessed = true;
+      }
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function markReassessed(id) {
+      const p = patients.find((x) => x.id === id);
+      if (p) p.reassessed = true;
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function getSortedWaiting(now) {
+      return patients
+        .filter((p) => p.status === 'waiting')
+        .sort((a, b) => {
+          if ((a.level === 1) !== (b.level === 1)) return a.level === 1 ? -1 : 1;
+          if (a.level === 1 && b.level === 1) return a.arrivedAt - b.arrivedAt;
+          const diff = urgencyRatio(b, now) - urgencyRatio(a, now);
+          return diff !== 0 ? diff : a.arrivedAt - b.arrivedAt;
+        });
+    }
+
+    function handleCallNext() {
+      const now = Date.now();
+      const waiting = getSortedWaiting(now);
+      if (!waiting.length || patients.some((p) => p.status === 'in_consultation')) return;
+
+      const next = waiting[0];
+      next.status = 'in_consultation';
+      next.calledAt = now;
+      if (next.level === 1) {
+        callReason = 'Critical (L1) — seen immediately ahead of non-critical cases.';
+      } else {
+        const waited = Math.round((now - next.arrivedAt) / 60000);
+        const ratio = urgencyRatio(next, now).toFixed(2);
+        callReason = `Waited ${waited} min of ${LEVEL_TARGETS[next.level]} min SLA (${ratio}×) — highest urgency in queue.`;
+      }
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function handleMarkDone(id) {
+      const p = patients.find((item) => item.id === id);
+      if (p) {
+        p.status = 'done';
+        p.doneAt = Date.now();
+      }
+      callReason = null;
+      function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    }
+
+    function renderAll() {
+      const now = Date.now();
+      const waiting = getSortedWaiting(now);
+      const current = patients.find((p) => p.status === 'in_consultation');
+      const done = patients.filter((p) => p.status === 'done');
+      const overdue = waiting.filter((p) => urgencyRatio(p, now) >= 1);
+      const warningOrOverdue = waiting.filter((p) => urgencyRatio(p, now) >= 0.75 || p.level === 1);
+      const criticalCount = waiting.filter((p) => p.level === 1).length;
+
+      document.getElementById('live-clock').textContent =
+        `Single-doctor clinic · ${new Date(now).toLocaleTimeString()}`;
+
+      // KPIs
+      document.getElementById('kpi-waiting').textContent = waiting.length;
+      document.getElementById('kpi-seats').textContent = `${waiting.length} of 15 seats occupied`;
+      document.getElementById('kpi-critical').textContent = criticalCount;
+      document.getElementById('kpi-overdue').textContent = overdue.length;
+      document.getElementById('kpi-overdue-card').classList.toggle('kpi-overdue-active', overdue.length > 0);
+      document.getElementById('kpi-done').textContent = done.length;
+      const avgMs = waiting.length
+        ? waiting.reduce((sum, p) => sum + Math.max(0, now - p.arrivedAt), 0) / waiting.length
+        : 0;
+      document.getElementById('kpi-avg-wait').textContent = `Avg wait: ${formatDuration(avgMs)}`;
+
+      // Escalation tab badge
+      document.getElementById('tab-esc-badge').textContent = warningOrOverdue.length;
+
+      // Critical / Overdue Banner
+      const banner = document.getElementById('critical-banner');
+      if (criticalCount > 0 || overdue.length > 0) {
+        banner.classList.add('visible');
+        document.getElementById('critical-banner-title').textContent =
+          `${criticalCount} Critical · ${overdue.length} Overdue Patient${overdue.length === 1 ? '' : 's'}`;
+        const flaggedNames = [...new Set([...waiting.filter((p) => p.level === 1), ...overdue].map((p) => p.name))];
+        document.getElementById('critical-banner-text').textContent =
+          `Attention needed: ${flaggedNames.join(', ')}.`;
+      } else {
+        banner.classList.remove('visible');
+      }
+
+      // Queue Table
+      document.getElementById('queue-pill').textContent = `${waiting.length} waiting`;
+      const tbody = document.getElementById('queue-tbody');
+      tbody.innerHTML = waiting.length
+        ? waiting.map((p, idx) => {
+            const ratio = urgencyRatio(p, now);
+            const isOverdue = ratio >= 1;
+            const isWarn = ratio >= 0.75 && ratio < 1;
+            const pct = Math.min(100, Math.round(ratio * 100));
+            const barColor = isOverdue ? 'var(--red)' : isWarn ? 'var(--amber)' : 'var(--teal)';
+            return `
+              <tr class="q-row ${idx === 0 ? 'next-row' : ''} ${isOverdue ? 'overdue-row' : ''}">
+                <td><strong>#${idx + 1}</strong></td>
+                <td>
+                  <div style="font-weight:700;">${p.name}</div>
+                  <div style="font-size:0.72rem; color:var(--muted);">${p.id} · ${p.age}y</div>
+                </td>
+                <td>
+                  <div>${p.complaint}</div>
+                  <div style="font-size:0.72rem; color:var(--muted);">${p.observations}</div>
+                </td>
+                <td><span class="badge badge-l${p.level}">${LEVEL_NAMES[p.level]} (L${p.level})</span></td>
+                <td>
+                  <div style="font-weight:700; font-variant-numeric:tabular-nums;">${formatDuration(now - p.arrivedAt)}</div>
+                  <div style="font-size:0.7rem; color:var(--muted);">Arrived ${formatTime(p.arrivedAt)}</div>
+                  ${p.level !== 1 ? `<div class="sla-track"><div class="sla-fill" style="width:${pct}%; background:${barColor};"></div></div>` : ''}
+                </td>
+                <td>
+                  ${idx === 0 ? '<span class="badge badge-next">Next up</span> ' : ''}
+                  ${isOverdue ? '<span class="badge badge-l1">Overdue</span>' : isWarn ? '<span class="badge badge-warn">Long wait</span>' : idx !== 0 ? '<span style="color:var(--muted); font-size:0.78rem;">Waiting</span>' : ''}
+                </td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="6" style="text-align:center; padding:36px; color:var(--muted);">Waiting room is clear. Click <strong>Load Demo (6)</strong> or <strong>+ Patient Registration</strong>.</td></tr>`;
+
+      // Doctor's Panel
+      const nextUp = waiting[0];
+      document.getElementById('next-up-preview').innerHTML = nextUp
+        ? `<div class="next-up-box"><strong>Next to be seen:</strong> ${nextUp.name} (${nextUp.id}) · <span class="badge badge-l${nextUp.level}">${LEVEL_NAMES[nextUp.level]}</span></div>`
+        : '';
+
+      document.getElementById('call-next-btn').disabled = waiting.length === 0 || Boolean(current);
+      const docBadge = document.getElementById('doctor-badge');
+      docBadge.textContent = current ? 'In Consultation' : 'Ready';
+      docBadge.className = `badge ${current ? 'badge-l2' : 'badge-l4'}`;
+
+      document.getElementById('call-reason-box').innerHTML = callReason
+        ? `<div class="reason-box"><strong>Why Selected:</strong> ${callReason}</div>`
+        : '';
+
+      document.getElementById('doctor-current-box').innerHTML = current
+        ? `
+          <div class="consult-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-size:1.08rem; font-weight:800; color:var(--navy);">${current.name}, ${current.age}y</div>
+                <div style="font-size:0.74rem; color:var(--muted);">${current.id}</div>
+              </div>
+              <span class="badge badge-l${current.level}">${LEVEL_NAMES[current.level]}</span>
+            </div>
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-size:0.82rem;">
+              <strong>Complaint:</strong> ${current.complaint}<br/>
+              <span style="color:var(--muted); font-size:0.76rem;"><strong>Staff Notes:</strong> ${current.observations}</span>
+            </div>
+            <div class="meta-grid">
+              <div><div class="meta-label">Arrival Time</div><div class="meta-val">${formatTime(current.arrivedAt)}</div></div>
+              <div><div class="meta-label">Consult Start</div><div class="meta-val">${formatTime(current.calledAt)}</div></div>
+              <div><div class="meta-label">Wait Before Call</div><div class="meta-val">${formatDuration(current.calledAt - current.arrivedAt)}</div></div>
+              <div><div class="meta-label">Consult Duration</div><div class="meta-val">${formatDuration(now - current.calledAt)}</div></div>
+            </div>
+            <button class="btn btn-outline" style="width:100%;" onclick="handleMarkDone('${current.id}')">✓ Mark Consultation Done</button>
+          </div>`
+        : `<div class="empty-box"><strong>No active consultation</strong><br/>Click <em>Call Next Patient</em> to bring in the highest-priority person.</div>`;
+
+      // Doctor Mini Stats
+      document.getElementById('doctor-mini-stats').innerHTML = `
+        <div class="mini-stat">
+          <div class="meta-label">Room Capacity</div>
+          <div class="meta-val">${waiting.length} / 15 seats</div>
+        </div>
+        <div class="mini-stat">
+          <div class="meta-label">Flagged SLA</div>
+          <div class="meta-val">${warningOrOverdue.length} patient${warningOrOverdue.length === 1 ? '' : 's'}</div>
+        </div>`;
+
+      // Lower 3-Card Insights Row
+      const totalW = waiting.length || 1;
+      const barColors = { 1: 'var(--red)', 2: 'var(--amber)', 3: 'var(--sky)', 4: 'var(--emerald)' };
+      document.getElementById('insight-breakdown').innerHTML = [1, 2, 3, 4].map((lvl) => {
+        const count = waiting.filter((p) => p.level === lvl).length;
+        const pct = Math.round((count / totalW) * 100);
+        return `
+          <div class="dist-row">
+            <div class="dist-head">
+              <span>${LEVEL_NAMES[lvl]} (L${lvl})</span>
+              <span>${count} (${pct}%)</span>
+            </div>
+            <div class="dist-track">
+              <div class="dist-fill" style="width:${pct}%; background:${barColors[lvl]};"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('completed-pill').textContent = `${done.length} done`;
+      document.getElementById('insight-completed').innerHTML = done.length
+        ? done.slice(-4).reverse().map((p) => `
+            <div class="mini-stat" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div><strong>${p.name}</strong> <span style="color:var(--muted);">(${p.id})</span></div>
+              <span class="badge badge-l${p.level}">${formatTime(p.doneAt)}</span>
+            </div>`).join('')
+        : `<div class="empty-box" style="padding:18px;">No consultations completed yet today.</div>`;
+
+      // Waiting Room TV Display (Privacy-friendly)
+      document.getElementById('tv-now-card').innerHTML = current
+        ? `
+          <div>
+            <div style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em; opacity:0.85;">Currently Being Attended</div>
+            <div class="tv-token" style="margin-top:12px;">${current.id}</div>
+            <div style="font-size:1.2rem; font-weight:600; margin-top:4px;">Patient ${toInitials(current.name)}</div>
+          </div>
+          <div style="font-size:0.9rem; font-weight:700; background:rgba(0,0,0,0.2); padding:8px 14px; border-radius:10px; align-self:flex-start;">
+            Please proceed to OPD Room 1
+          </div>`
+        : `
+          <div>
+            <div style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.08em; opacity:0.85;">Currently Being Attended</div>
+            <div class="tv-token" style="margin-top:14px; font-size:1.8rem;">Room Ready</div>
+          </div>
+          <div style="font-size:0.85rem; opacity:0.9;">Next token will be called shortly.</div>`;
+
+      document.getElementById('tv-queue-list').innerHTML = waiting.length
+        ? waiting.slice(0, 6).map((p, i) => `
+            <div class="tv-queue-item">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <span style="font-weight:800; color:var(--primary);">#${i + 1}</span>
+                <div>
+                  <div style="font-weight:700; font-size:1rem;">${p.id} · ${toInitials(p.name)}</div>
+                  <div style="font-size:0.75rem; color:var(--muted);">Waiting ${formatDuration(now - p.arrivedAt)}</div>
+                </div>
+              </div>
+              <span class="badge badge-l${p.level}">${LEVEL_NAMES[p.level]}</span>
+            </div>`).join('')
+        : `<div class="tv-queue-item">No patients currently waiting.</div>`;
+
+      // Monitoring & Escalation Tab
+      document.getElementById('mon-count-pill').textContent = `${warningOrOverdue.length} flagged`;
+      document.getElementById('mon-tbody').innerHTML = warningOrOverdue.length
+        ? warningOrOverdue.map((p) => {
+            const ratio = urgencyRatio(p, now);
+            const isOverdue = ratio >= 1;
+            return `
+              <tr>
+                <td><strong>${p.id} · ${p.name}</strong><div style="font-size:0.74rem; color:var(--muted);">${p.complaint}</div></td>
+                <td><span class="badge badge-l${p.level}">${LEVEL_NAMES[p.level]} (L${p.level})</span></td>
+                <td><strong>${formatDuration(now - p.arrivedAt)}</strong></td>
+                <td>
+                  ${p.level === 1 ? '<span class="badge badge-l1">Critical Alert</span>' : isOverdue ? '<span class="badge badge-l1">Overdue Assessment</span>' : '<span class="badge badge-warn">Long-Waiting</span>'}
+                  ${p.reassessed ? '<span class="badge badge-l4">Reassessed</span>' : ''}
+                </td>
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${p.level > 1 ? `<button class="btn btn-danger-soft" onclick="escalatePatient('${p.id}')">↑ Escalate</button>` : ''}
+                  ${!p.reassessed ? `<button class="btn btn-outline" onclick="markReassessed('${p.id}')">✓ Mark Reassessed</button>` : ''}
+                </td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--muted);">No patients currently flagged for escalation or reassessment.</td></tr>`;
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('triageq_theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    if (localStorage.getItem('triageq_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('theme-btn').textContent = '☀️ Light';
+    }
+
+    renderAll();
+    setInterval(renderAll, 1000);
+  </script>
+</body>
+</html>
