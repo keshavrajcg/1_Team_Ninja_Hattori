@@ -3,8 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { getWaitDetails, pickNext } from "@/lib/priority";
 import { toPublicPatient } from "@/lib/patient";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const records = await prisma.patient.findMany({
