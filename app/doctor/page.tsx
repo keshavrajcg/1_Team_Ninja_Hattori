@@ -42,6 +42,7 @@ export default function DoctorPage() {
       if (!currentResponse.ok) throw new Error(currentData.error || "Could not load current patient.");
       if (!queueResponse.ok) throw new Error(queueData.error || "Could not load waiting queue.");
       setCurrent(currentData.patient);
+      if (!currentData.patient) setReason("");
       setQueue(queueData);
       setError("");
     } catch (err) {
@@ -148,6 +149,12 @@ export default function DoctorPage() {
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Reported symptoms</p>
                   <p className="mt-2 text-sm text-slate-700">{current.symptoms?.length ? current.symptoms.join(", ") : "No symptom details provided."}</p>
                 </div>
+                {reason && (
+                  <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 p-4">
+                    <p className="text-xs font-bold uppercase tracking-wider text-teal-800">Why this patient was selected</p>
+                    <p className="mt-2 text-sm leading-6 text-teal-950">{reason}</p>
+                  </div>
+                )}
                 <button onClick={markDone} disabled={actionLoading} className="mt-6 w-full rounded-xl bg-teal-700 px-5 py-3.5 font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">
                   {actionLoading ? "Please wait…" : "Mark consultation as done"}
                 </button>
