@@ -73,7 +73,7 @@ export function updatePatient(id: string, changes: Partial<Patient>): void {
  */
 export function callNext(): { patient: Patient; reason: string } | null {
   const patients = getPatients();
-  const result = pickNext(patients, Date.now());
+  const result = pickNext(patients.filter((p) => p.status === 'waiting'));
   if (!result) return null;
 
   const calledPatient = {
